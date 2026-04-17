@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chá de Panela - Lorrayne & Wesley</title>
+  <style>
+    /* 🎨 Estilos Globais e Paleta de Cores */
+    body {
+      font-family: 'Georgia', serif; /* Fonte mais elegante */
+      margin: 0;
+      padding: 0;
+      /* Fundo suave com gradiente */
+      background: linear-gradient(135deg, #f0fff4 0%, #d4edd3 100%); 
+      color: #333; /* Texto em cinza escuro para melhor legibilidade */
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start; /* Alinha o conteúdo ao topo */
+      padding-top: 40px;
+    }
+    
+    /* Contêiner principal para dar um aspecto de "cartão" */
+    .container {
+        width: 90%;
+        max-width: 600px;
+        padding: 40px;
+        background-color: #fff; /* Fundo branco para destaque */
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    /* 🖋️ Estilo do Logo (Conteúdo do PDF) */
+    .logo-container {
+      margin-bottom: 30px;
+    }
+    .logo-lorrayne, .logo-wesley {
+      font-family: 'Times New Roman', serif; /* Estilo clássico de convite */
+      font-size: 3em; 
+      font-weight: 400; /* Mais fino, mais elegante */
+      color: #468248; /* Verde Oliva/Esmeralda sofisticado */
+      display: block; 
+      line-height: 1.1;
+    }
+    .logo-e {
+      font-size: 2em;
+      color: #777;
+      display: block;
+      margin: 5px 0 10px;
+    }
+
+    /* 🏷️ Estilo do Título e Lista */
+    h1 {
+      font-size: 1.5em;
+      color: #468248;
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 10px;
+      margin-top: 0;
+      margin-bottom: 25px;
+    }
+    #produtos {
+        text-align: left;
+    }
+    .produto {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px dashed #eee;
+    }
+    .produto:last-child {
+        border-bottom: none;
+    }
+    .produto span {
+        flex-grow: 1; /* Permite que o nome do produto ocupe o espaço */
+    }
+
+    /* 🟢 Estilo dos Botões e Links */
+    button {
+      padding: 8px 15px;
+      margin-left: 15px;
+      border: none;
+      border-radius: 20px; /* Borda arredondada para suavizar */
+      cursor: pointer;
+      background-color: #468248; /* Verde Principal */
+      color: white;
+      font-weight: bold;
+      transition: background-color 0.3s, transform 0.1s;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      text-transform: uppercase;
+      font-size: 0.9em;
+    }
+    button:hover {
+      background-color: #2e6230; /* Hover mais escuro e elegante */
+      transform: translateY(-2px); /* Efeito sutil ao passar o mouse */
+      box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+    }
+    button:disabled {
+      background-color: #aaa;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    a {
+      margin-left: 15px;
+      text-decoration: none;
+      color: #468248;
+      font-weight: bold;
+      font-size: 0.9em;
+      transition: color 0.3s;
+    }
+    a:hover {
+      text-decoration: underline;
+      color: #2e6230;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo-container">
+      <span class="logo-lorrayne">Lorrayne</span>
+      <span class="logo-e">&</span>
+      <span class="logo-wesley">Wesley</span>
+    </div>
+    <h1>Lista de Presentes do Chá de Casa nova</h1>
+
+    <div id="produtos"></div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-app.js";
+      import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-analytics.js";
+      import { getFirestore, collection, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDR5wLAyvJRtlro9tRBFT-mtAgtK3BCufk",
+        authDomain: "cha-de-panela-323b3.firebaseapp.com",
+        projectId: "cha-de-panela-323b3",
+        storageBucket: "cha-de-panela-323b3.firebasestorage.app",
+        messagingSenderId: "832486090885",
+        appId: "1:832486090885:web:6175b3a97f3f9d3a62e1ec",
+        measurementId: "G-JWKEX6BJTV"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const analytics = getAnalytics(app);
+      const db = getFirestore(app);
+
+      async function carregarProdutos() {
+        const produtosDiv = document.getElementById("produtos");
+        produtosDiv.innerHTML = ""; // limpa antes de carregar
+        const querySnapshot = await getDocs(collection(db, "presentes"));
+
+        querySnapshot.forEach((docSnap) => {
+          const produto = docSnap.data();
+
+          const div = document.createElement("div");
+          div.className = "produto";
+
+          const span = document.createElement("span");
+          span.textContent = produto.nome;
+
+          const link = document.createElement("a");
+          link.href = produto.link || "#";
+          link.textContent = "Ver produto";
+          link.target = "_blank";
+
+          const btn = document.createElement("button");
+          btn.textContent = produto.disponivel ? "Selecionar" : "Indisponível";
+          btn.disabled = !produto.disponivel;
+
+          btn.onclick = async () => {
+            if (confirm(`Você quer realmente selecionar "${produto.nome}"?`)) {
+              await updateDoc(doc(db, "presentes", docSnap.id), { disponivel: false });
+              btn.disabled = true;
+              btn.textContent = "Indisponível";
+              alert(`Produto "${produto.nome}" confirmado!`);
+            }
+          };
+
+          div.appendChild(span);
+          div.appendChild(link);
+          div.appendChild(btn);
+          produtosDiv.appendChild(div);
+        });
+      }
+
+      // Carrega os produtos ao abrir a página
+      carregarProdutos();
+    </script>
+  </div>
+</body>
+</html>
